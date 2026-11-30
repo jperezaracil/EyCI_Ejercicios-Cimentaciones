@@ -65,22 +65,23 @@
     return { s: s, xs: xs, h: Math.max(p.s1 || 0, p.s2) * k };
   }
   function zap(o) {
-    const W = 360, sc = 80, x0 = 60, xb = 300, yt = 72, yb = 132, cx = 180, yp = yb + 8, k = 0.6;
+    // geometría: por defecto, la zapata de 3,00 × 0,75 m del primer ejercicio; o.g = {a, h, ap, kp, la, lh, la2} dibuja otra a la misma anchura (240 px)
+    const g = o.g || {}, W = 360, sc = 240 / (g.a || 3), x0 = 60, xb = 300, yt = 72, yb = yt + (g.h || 0.75) * sc, cx = 180, yp = yb + 8, k = g.kp || 0.6, pw = (g.ap || 0.35) * sc / 2;
     let s = '', ymax = yb + 14;
     s += hatchGround(18, x0, yb) + hatchGround(xb, 342, yb);
-    s += R(x0, yt, xb - x0, yb - yt, 'conc') + R(cx - 14, 24, 28, yt - 24, 'conc');
+    s += R(x0, yt, xb - x0, yb - yt, 'conc') + R(cx - pw, 24, 2 * pw, yt - 24, 'conc');
     s += L(cx, 16, cx, yb + 4, 'axis');
     if (o.N) s += AR(cx, 2, cx, 23) + T(cx + 9, 13, o.N);
     if (o.M) s += ARC(cx + 12, 46, 27, -62, 34, 'o') + T(cx + 46, 42, o.M, { c: 'o' });
     if (o.W) s += AR(cx, yt + 12, cx, yb - 12) + T(cx + 9, (yt + yb) / 2 + 4, o.W);
     if (o.core) {
-      s += L(cx - sc * 0.5, yb, cx + sc * 0.5, yb, 'core') + T(cx - sc * 0.5 - 8, yb + 17, 'núcleo central', { a: 'e', c: 'g' });
+      s += L(cx - 40, yb, cx + 40, yb, 'core') + T(cx - 40 - 8, yb + 17, 'núcleo central', { a: 'e', c: 'g' });   // a/6 a cada lado: 40 px con cualquier zapata
     }
     let ph = 0;
     if (o.pres) {
       const p = o.pres, sh = presShape(p, x0, xb, yp, sc, k, p.real ? 'pr' : 'sk'); ph = sh.h;
       s += sh.s;
-      if (p.k === 'tri') s += L(x0, yb + 3.5, sh.xs, yb + 3.5, 'lift') + T((x0 + sh.xs) / 2, yp + 14, 'no apoya', { a: 'm', c: 'r' });
+      if (p.k === 'tri') s += L(x0, yb + 3.5, sh.xs, yb + 3.5, 'lift') + (sh.xs - x0 >= 56 ? T((x0 + sh.xs) / 2, yp + 14, 'no apoya', { a: 'm', c: 'r' }) : T(sh.xs - 2, yp + 14, 'no apoya', { a: 'e', c: 'r' }));   // tramo corto: el rótulo va a su izquierda
       let yl = yp + ph + 15;
       if (p.l1) {   // el rótulo va por debajo del canto inclinado en toda su anchura, no solo en la esquina
         const wl = Math.min(xb - x0, String(p.l1).replace(/[{}|]/g, '').length * 7);
@@ -100,15 +101,26 @@
     if (o.piv) {
       s += AR(cx, yt + 10, cx, yb - 4, 'b') + T(cx - 8, yt + 26, o.piv.lv, { a: 'e', c: 'b' });
       s += CI(xb, yb, 4.5, 'pv') + T(xb + 8, yb + 19, 'O', { c: 'bd' });   // bajo el terreno, a la derecha: dentro de la zapata lo pisaba el arco del giro
-      s += DH(cx, xb, yb + 22, '{a}/2 = 1,50 m');
+      s += DH(cx, xb, yb + 22, g.la2 || '{a}/2 = 1,50 m');
       s += T(8, 22, o.piv.lm, { c: 'o' }) + T(8, 42, o.piv.ls, { c: 'b' });
       s += ARC(xb, yb, 24, -150, -30, 'o');
       ymax = Math.max(ymax, yb + 44);
     }
     if (o.dims) {
       const yd = Math.max(ymax + 6, yb + 26);
-      s += DH(x0, xb, yd, '3,00 m') + DV(x0 - 18, yt, yb, '0,75 m'); ymax = yd + 22;
+      s += DH(x0, xb, yd, g.la || '3,00 m') + DV(x0 - 18, yt, yb, g.lh || '0,75 m'); ymax = yd + 22;
     }
+    if (o.lim) {   // límite de la excentricidad (a/4) sobre la base; el rótulo va al lado contrario de la resultante
+      const xl = cx + o.lim.e * sc, izq = o.R && cx + o.R.e * sc > xl;
+      s += L(xl, yb - 7, xl, yb + 7, 'tk') + T(xl + (izq ? -5 : 5), yb + 19, o.lim.lab, { a: izq ? 'e' : 's', c: 'g' });
+      ymax = Math.max(ymax, yb + 26);
+    }
+    if (o.B) {     // sección de cálculo de la armadura, a o.B.x del eje del pilar
+      const xB = cx + o.B.x * sc, p = o.pres, yB = p ? yp + (p.s1 + (p.s2 - p.s1) * (xB - x0) / (xb - x0)) * k : yb + 20;
+      s += L(xB, yt + 1, xB, yB + 3, 'plane') + T(xB + 5, yt + 14, 'B', { c: 'r' });   // dentro de la zapata: más arriba lo pisa el pilar
+      if (o.B.lab) { s += T(xB - 6, yB + 16, o.B.lab, { a: 'e', c: 'r' }); ymax = Math.max(ymax, yB + 24); }
+    }
+    if (o.note) s += T(8, 22, o.note, { c: 'b' });
     return svg(W, ymax + 4, s, 'Alzado de la zapata con sus cargas y la ley de presiones sobre el terreno');
   }
 
@@ -165,12 +177,12 @@
   function pil(o) {
     const W = 360, m = 11.5, y0 = 34, Y = (z) => y0 - z * m, xs0 = 42, xs1 = 352, px = 92, pw = 26, xl = px - pw / 2, xr = px + pw / 2;
     let s = '';
-    const zb = o.tip ? -30.6 : -28;
+    const zb = o.zb || (o.tip ? -30.6 : -28);
     CAPAS.forEach((c) => { s += R(xs0, Y(c.z0), xs1 - xs0, Y(Math.max(c.z1, zb)) - Y(c.z0), c.c); });
     CAPAS.forEach((c, i) => {
       if (i) s += L(xs0, Y(c.z0), xs1, Y(c.z0), 'cap');
       s += T(xs0 - 6, Y(c.z0) + 4, i ? String(c.z0).replace('-', '−') : '0', { a: 'e', c: 'sm' }) + L(xs0 - 3, Y(c.z0), xs0, Y(c.z0), 'dl');
-      s += T(236, Y(c.z0) + 19, c.nom, { c: 'bd' }) + T(236, Y(c.z0) + 35, '{N|SPT} = ' + c.N, { c: 'sm' });
+      s += T(236, Y(c.z0) + 19, c.nom, { c: 'bd' }) + T(236, Y(c.z0) + 35, o.capl ? o.capl[i] : '{N|SPT} = ' + c.N, { c: 'sm' });
     });
     s += L(xs0, y0, xs1, y0, 'gl');
     const tip = o.tip, yend = tip ? Y(tip) : Y(-20);
@@ -189,6 +201,15 @@
         s += T(xr + w + 7, (i === 3 ? ya + 17 : (ya + yb2) / 2 + 4), tl, { c: 'sm' });
       });
     }
+    if (o.nf !== undefined) {   // nivel freático, a la izquierda del pilote
+      const yn = Y(o.nf);
+      s += L(xs0, yn, xl, yn, 'nf') + '<polygon points="' + r1(xs0 + 8) + ',' + r1(yn - 9) + ' ' + r1(xs0 + 18) + ',' + r1(yn - 9) + ' ' + r1(xs0 + 13) + ',' + r1(yn - 1) + '" class="nft"/>';
+    }
+    if (o.dia) {                // diagrama a lo largo del fuste (tensión efectiva o rozamiento): pts = [[cota, valor], …]; labs = [[cota, valor, rótulo, dy], …]
+      const d = o.dia, P = d.pts, pts = [[xr, Y(P[0][0])]].concat(P.map((q) => [xr + q[1] * d.k, Y(q[0])])).concat([[xr, Y(P[P.length - 1][0])]]);
+      s += PG(pts, d.cls || 'tau');
+      (d.labs || []).forEach((q) => { s += T(xr + q[1] * d.k + 7, Y(q[0]) + (q[3] === undefined ? 4 : q[3]), q[2], { c: 'sm' }); });
+    }
     if (o.qp) {
       const yq = tip ? yend : Y(-24);
       s += AR(px, yq + 30, px, yq + 3, 'o') + T(px + 12, yq + 17, o.qp);
@@ -197,7 +218,7 @@
       const xz = 204, ya = Y(tip + 5.1), yc = Y(tip - 2.55);
       s += '<g class="dm">' + L(xz, ya, xz, yc, 'dl') + L(xz - 4, ya, xz + 4, ya, 'dl') + L(xz - 4, yend, xz + 4, yend, 'dl') + L(xz - 4, yc, xz + 4, yc, 'dl') + '</g>';
       s += L(xr, ya, xz, ya, 'hair') + L(xr, yc, xz, yc, 'hair');
-      s += T(xz + 7, (ya + yend) / 2 + 4, o.zonas[0], { c: 'sm' }) + T(xz + 7, (yend + yc) / 2 + 4, o.zonas[1], { c: 'sm' });
+      s += T(xz + 7, (ya + yend) / 2 + 4 + (o.zdy || 0), o.zonas[0], { c: 'sm' }) + T(xz + 7, (yend + yc) / 2 + 4, o.zonas[1], { c: 'sm' });
     }
     return svg(W, Y(zb) + 2, s, 'Columna de terreno con los cuatro estratos, el pilote, el rozamiento por fuste y la punta');
   }

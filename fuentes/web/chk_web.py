@@ -21,7 +21,9 @@ def sqrt(s):
         if not m: return s
         a, j = _arg(s, m.end()); s = s[:m.start()] + 'sqrt(' + a + ')' + s[j:]
 def clean(tex):
-    s = tex.replace('{,}', '.')
+    s = tex.strip()
+    if s.startswith('{') and _arg(s, 1)[1] == len(s): s = s[1:-1]      # fórmula entera entre llaves (para que no se parta en dos líneas): se evalúa igual
+    s = s.replace('{,}', '.')
     s = s.replace(r'\begin{aligned}', '').replace(r'\end{aligned}', '').replace('&', '').replace('\\\\', ' ')
     while True:                                              # unidades y texto: fuera, con sus llaves anidadas (kN{\cdot}m)
         m = re.search(r'\\(?:mathrm|text)\s*\{', s)

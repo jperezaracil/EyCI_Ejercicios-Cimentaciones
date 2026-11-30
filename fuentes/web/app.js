@@ -55,7 +55,8 @@
   function viewHome() {
     let h = '<div class="wrap">';
     DOC.grupos.forEach((g, gi) => {
-      const exs = DOC.ejercicios.filter((e) => e.grupo === g.id), pr = exs.map((e) => nDone(e) / e.pasos.length), tag = gi ? 'h2' : 'h1';
+      const exs = DOC.ejercicios.filter((e) => e.grupo === g.id), tag = gi ? 'h2' : 'h1';
+      const pr = (g.pids || exs.map((e) => e.id)).map((id) => { const e = exs.filter((q) => q.id === id)[0]; return e ? nDone(e) / e.pasos.length : 0; });   // el dibujo de cabecera sigue a los ejercicios que nombra el grupo
       h += '<section class="hero' + (gi ? ' otro' : '') + '"><' + tag + ' class="ht">' + g.titulo + '</' + tag + '><p>' + g.texto + '</p>' +
         '<figure class="pano">' + FIG[g.pano](pr) + '</figure><div class="pano-l" aria-hidden="true">' + g.rot.map((r) => '<span>' + r + '</span>').join('') + '</div></section>';
       h += '<ol class="exs">';

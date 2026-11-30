@@ -84,3 +84,39 @@ Teléfonos reales (solo Chromium emulando 390 px), Safari, y el aspecto con un C
 - Estado: `chk_web.py` 116 igualdades en fórmulas y 13 en texto, 0 fallos; `t.js` TODO BIEN (88 pasos recorridos entre los dos anchos, 478 errores
   típicos); `rotulos.js` 98 dibujos y 756 rótulos, 0/0/0.
 - Sin comprobar: teléfonos reales y Safari, igual que el resto de la página. El dibujo de la viga plana es pequeño (62 unidades de alto).
+
+## 30/11/2026, tarde · Explicación de la presión máxima y séptimo ejercicio
+- Zapata por fases: el paso 5 (planteamiento y pista) y el paso 8 dicen ahora por dónde entra el momento. En la fórmula de la presión máxima solo se ve la
+  carga vertical porque sale del equilibrio vertical; el momento está dentro de la longitud que apoya (paso 5) o del coeficiente del ábaco (paso 8).
+- Ejercicio nuevo, `#armar`: «Dimensionar y armar una zapata», el P2 de la clase práctica (cinco hipótesis de carga). 9 pasos, 25 casillas, 4 preguntas de
+  opción y 59 errores típicos: dos tanteos por vuelco, presión con despegue, presiones de la hipótesis que más flecta, presiones netas en la sección B
+  (aquí se descuenta el peso propio), momento respecto a B pieza a pieza, tracción y armadura de cálculo, armadura mínima y dirección corta.
+  Guion en `content_z2.py`; números de `../prac/res_prac.json` (P2). La cara superior queda solo en el cierre.
+- La página pasa a siete ejercicios (53 pasos) y unos 2,3 MB. El primer grupo de la portada se titula «Dos zapatas, un pilote y un muro»; el dibujo de
+  cabecera sigue a los tres ejercicios que nombra el grupo (`pids`).
+- `figs.js`: el dibujo de la zapata admite otra geometría (`g`: longitud, canto, pilar, escala de presiones y rótulos), la marca del límite a/4 (`lim`),
+  la sección B (`B`) y una nota (`note`). Con los valores por defecto, los 98 dibujos anteriores salen idénticos (comparados uno a uno).
+- `gen.py` incrusta todas las imágenes que cita el guion (seis figuras de las diapositivas del P2). `chk_web.py` evalúa también las fórmulas escritas entre
+  llaves, que se usan para que una fórmula corta no se parta entre dos líneas.
+- Controles: `chk_web.py`, 153 igualdades en fórmulas y 17 en texto, 0 fallos. `audit_z2.py` (nuevo: equilibrio de la base sin tracciones por integración
+  numérica y bisección, momento respecto a B por integración de la presión neta; no lee `res_prac.json`): 57 comprobaciones, 0 diferencias; además confirma
+  que la hipótesis 4 es la que más flecta. `audit_web.py` y `audit_h.py`: sin diferencias. `t.js`: TODO BIEN (106 pasos recorridos, 596 errores típicos).
+  `rotulos.js`: 110 dibujos y 832 rótulos, 0 pegados, 0 atravesados y 0 fuera del lienzo.
+- Sin comprobar: las figuras tomadas de las diapositivas tienen la letra pequeña en un móvil (se leen ampliando). El anclaje y el cortante de la zapata no
+  se comprueban, como en la clase práctica.
+
+## 30/11/2026, 17:15 · Octavo ejercicio: el mismo pilote, por el método analítico
+- Ejercicio nuevo, `#analitico`, justo después del pilote por el SPT: el mismo pilote (3000 kN, Ø 0,85 m) con el método analítico del DB SE-C
+  (anejo F, apdo. F.2.1) y los parámetros del terreno del P3 de la clase práctica (γ = 18 / 18,5 / 19 / 21 kN/m³; φ′ = 15° / 20° / 25° / 35°; nivel freático en −5).
+  5 pasos, 17 casillas, 1 pregunta y 33 errores típicos: tensión vertical efectiva, fuste hasta el estrato IV, estrato IV con la punta en −17,0, punta y comprobación.
+- Resultado: 17,0 m (mínimo exacto, 16,74 m) frente a los 27,0 m del SPT. El fuste casi coincide (486,4 frente a 480 kN/m hasta la cota −15); la diferencia
+  está en la punta: 13,24 MPa frente a 8,0 MPa. R_pk = 7514 kN, R_fk = 1830 kN, R_cd = 3115 kN.
+- Criterios, los de la clase práctica: f_p = 2,5 (hormigonado in situ), K_f = 0,75 (perforado), f = 1, N_q como media de las zonas pasiva (6 Ø) y activa (3 Ø),
+  suelos finos a largo plazo con φ′ y sin cohesión, γ_R = 3. La punta en −17,0 es una elección para trabajar con un número redondo.
+- Guion en `content_pa.py`; números de `../prac/res_prac.json`, clave `P4a` (la calcula el guion de la clase práctica con las mismas funciones del P3).
+- `figs.js`: el dibujo del pilote admite rótulos de estrato propios (`capl`), el nivel freático (`nf`), un diagrama a lo largo del fuste (`dia`: tensión efectiva
+  o rozamiento, con sus rótulos) y el fondo del lienzo (`zb`). Los 110 dibujos anteriores salen idénticos.
+- Controles: `chk_web.py`, 174 igualdades en fórmulas y 20 en texto, 0 fallos. `audit_pa.py` (nuevo: integra numéricamente la tensión efectiva, el rozamiento
+  y las medias de N_q con malla de 1 mm, y barre la cota de la punta; no lee `res_prac.json`): 35 comprobaciones, 0 diferencias. `audit_z2.py`, `audit_web.py`
+  y `audit_h.py`: sin diferencias. `t.js`: TODO BIEN (116 pasos recorridos, 662 errores típicos). `rotulos.js`: 122 dibujos y 1054 rótulos, sin avisos.
+- La página pasa a ocho ejercicios (58 pasos) y unos 2,5 MB.

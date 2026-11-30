@@ -16,7 +16,16 @@ assert 'no reproducen su resultado: 0' in chk, 'hay operaciones que no dan su re
 if not os.path.exists(os.path.join(HERE, 'fonts.css')): print(run(sys.executable, 'build_fonts.py'))
 
 IMG = {}
-for key, wmax in (('p1_mu', 1000), ('p1_planta', 900)):
+def _imgs(o, out):
+    if isinstance(o, dict):
+        if o.get('t') == 'img' and o['src'] not in out: out.append(o['src'])
+        for v in o.values(): _imgs(v, out)
+    elif isinstance(o, list):
+        for v in o: _imgs(v, out)
+    return out
+WMAX = {'p1_planta': 900}                                              # las demás, 1000 px de ancho como máximo
+for key in _imgs(json.load(open(os.path.join(HERE, 'content.json'))), []):
+    wmax = WMAX.get(key, 1000)
     im = Image.open(os.path.join(HERE, '..', 'prac', 'fig', key + '.png')).convert('RGB')
     if im.width > wmax: im = im.resize((wmax, round(im.height * wmax / im.width)), Image.LANCZOS)
     b = io.BytesIO(); im.save(b, 'WEBP', quality=84, method=6)
@@ -33,7 +42,7 @@ html = '''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cimentaciones, muros y hormigón · práctica guiada</title>
-<meta name="description" content="Práctica guiada de cimentaciones, muros y secciones de hormigón: seis ejercicios paso a paso y con corrección inmediata.">
+<meta name="description" content="Práctica guiada de cimentaciones, muros y secciones de hormigón: ocho ejercicios paso a paso y con corrección inmediata.">
 <meta name="theme-color" content="#01143C">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="%(icon)s">

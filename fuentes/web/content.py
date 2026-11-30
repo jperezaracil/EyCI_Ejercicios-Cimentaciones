@@ -117,7 +117,7 @@ Z.append(paso('z4', '¿Con qué momento empieza a despegar?',
                                lab='%s kPa' % n(u['smax'], 1)) for u in FS], a=a)))
 
 Z.append(paso('z5', 'Fase VI: la base despega',
-    r'Con $M_y = 200$ kN·m la resultante cae fuera del núcleo central. Solo comprime una longitud $x$, medida desde el borde más cargado, y la ley es un triángulo.',
+    r'Con $M_y = 200$ kN·m la resultante cae fuera del núcleo central. Solo comprime una longitud $x$, medida desde el borde más cargado, y la ley es un triángulo. El momento decide cuánta base apoya; el equilibrio vertical da después la presión.',
     campos=[F('e', 'e', 'm', f6['e'], 3, [(f6['M'] / N1, 'Has dividido por el axil del pilar. La excentricidad se mide con la carga total en la base, $V = %s$ kN.' % t(V1, 1))]),
             F('x', 'x', 'm', f6['x'], 2, [(a / 2 - f6['e'], 'Esa es la distancia de la resultante al borde. La zona comprimida mide tres veces esa distancia.'),
                                           (3 * f6['e'], 'La zona comprimida se mide desde el borde cargado: es $3\\,(a/2-e)$, no $3\\,e$.')]),
@@ -126,7 +126,7 @@ Z.append(paso('z5', 'Fase VI: la base despega',
                (V1 / (f6['x'] * b), 'Falta el 2: la ley es triangular, y la presión máxima es el doble de la media en la zona comprimida.'),
                (2 * V1 / (f6['x'] * a), 'Has dividido por el lado largo. La zona comprimida mide $x$ por el lado corto, 2,00 m.'),
                (2 * N1 / (f6['x'] * b), AX)])],
-    pista=r'$$e=\dfrac{M_y}{V}\qquad x=3\left(\dfrac{a}{2}-e\right)\qquad \sigma_{max}=\dfrac{2\,V}{x\,b}$$',
+    pista=r'$$e=\dfrac{M_y}{V}\qquad x=3\left(\dfrac{a}{2}-e\right)\qquad \sigma_{max}=\dfrac{2\,V}{x\,b}$$ La resultante del triángulo está a $x/3$ del borde y tiene que caer donde cae $V$, a $a/2-e$: de ahí sale $x$. El volumen del triángulo tiene que valer $V$: de ahí sale $\sigma_{max}$. El momento no aparece en esa fórmula, pero está dentro de $x$.',
     sol=[r'$$e=\dfrac{200}{%s}=%s\ \mathrm{m}\ >\ 0{,}50\ \mathrm{m}$$' % (t(V1, 1), t(f6['e'], 3)),
          r'$$x=3\,(1{,}50-%s)=%s\ \mathrm{m}$$' % (t(f6['e'], 3), t(f6['x'], 2)),
          r'$$\sigma_{max}=\dfrac{2\cdot %s}{%s\cdot 2{,}00}=%s\ \mathrm{kPa}$$' % (t(V1, 1), t(f6['x'], 2), t(f6['smax'], 1))],
@@ -174,7 +174,7 @@ Z.append(paso('z7', 'Fase final: dos momentos a la vez',
 
 smax_ab = 3.80 * V1 / (a * b)
 Z.append(paso('z8', 'Fase final: presión máxima',
-    r'En el ábaco, entrando con $e_x/a = %s$ y $e_y/b = %s$, se lee $\mu = 3{,}80$. La presión máxima es $\mu$ veces la presión media.' % (t(FN['eps'], 3), t(FN['dlt'], 3)),
+    r'En el ábaco, entrando con $e_x/a = %s$ y $e_y/b = %s$, se lee $\mu = 3{,}80$. La presión máxima es $\mu$ veces la presión media: los dos momentos están dentro de $\mu$, a través de las excentricidades.' % (t(FN['eps'], 3), t(FN['dlt'], 3)),
     campos=[F('smax', r'\sigma_{max}', 'kPa', smax_ab, 1,
               [(3.80 * N1 / (a * b), AX),
                (max(FN['esq']), 'Ese es el valor de la ley lineal, que aquí no vale porque da tracciones en la esquina opuesta. Usa el coeficiente $\\mu$ del ábaco.'),
@@ -510,15 +510,18 @@ MUR = dict(id='muro', tipo='Muro', titulo='Un muro con agua en el trasdós', lem
              idea='El agua da %s de los %s kN/m de empuje: drenar el trasdós es parte del muro.' % (n(e5['Ew'], 1), n(e5['T'], 1)),
              fig=mf(pres=PRV, emp=EMV, pesos=PSV, base=dict(s=[b5['smax'], b5['smin']], real=True, l=['%s kPa' % n(b5['smax'], 1), '%s kPa' % n(b5['smin'], 1)], xR=b5['xR'], lx=None))))
 
-for _e in (ZAP, PIL, MUR): _e['grupo'] = 'cim'
+import content_z2, content_pa
+ARM = content_z2.ejercicio(n, t, F, OP, paso)
+ANA = content_pa.ejercicio(n, t, F, OP, paso)
+for _e in (ZAP, ARM, PIL, ANA, MUR): _e['grupo'] = 'cim'
 import content_h
 HORM = content_h.ejercicios(n, t, F, OP, paso)
-GRUPOS = [dict(id='cim', titulo='Una zapata, un pilote y un muro', pano='panorama', rot=['Zapata', 'Pilote', 'Muro'],
+GRUPOS = [dict(id='cim', titulo='Dos zapatas, un pilote y un muro', pano='panorama', rot=['Zapata', 'Pilote', 'Muro'], pids=['zapata', 'pilote', 'muro'],
                texto='Tú haces las cuentas, paso a paso. La página te dice si vas bien y, si no, qué suele fallar. Cada elemento se hormigona a medida que lo resuelves.'),
           dict(id='horm', titulo='Tres secciones de hormigón armado', pano='panoramaH', rot=['Dimensionar', 'Armadura de compresión', 'Comprobar'],
                texto='Las mismas cuentas de la clase de hormigón, ahora por tu cuenta: armar una sección, añadir armadura de compresión y comprobar una viga que ya está armada. HA-30 y B 500 S en las tres.')]
 DOC = dict(titulo='Cimentaciones, muros y hormigón', sub='Práctica guiada', curso='Estructuras y Construcciones Industriales, 4.º de GITI. Universidad de Alcalá, curso 2026/27.',
-           grupos=GRUPOS, ejercicios=[ZAP, PIL, MUR] + HORM)
+           grupos=GRUPOS, ejercicios=[ZAP, ARM, PIL, ANA, MUR] + HORM)
 if __name__ == '__main__':
     json.dump(DOC, open(os.path.join(HERE, 'content.json'), 'w'), ensure_ascii=False, indent=1)
     for ex in DOC['ejercicios']:
