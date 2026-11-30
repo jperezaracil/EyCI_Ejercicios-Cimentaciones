@@ -1,14 +1,17 @@
-# Práctica guiada de cimentaciones y muros (página web): notas de mantenimiento
+# Práctica guiada de cimentaciones, muros y secciones de hormigón (página web): notas de mantenimiento
 
 Estado a 30/11/2026. Estructuras y Construcciones Industriales, 4.º de GITI (UAH), curso 2026/27.
 La página publicada es `index.html`, en la raíz del repositorio; estas notas describen cómo se genera y qué se ha comprobado.
 
 ## Qué es
-Un único `index.html` (≈1 MB) sin peticiones a internet. Tres ejercicios de la clase práctica: P1 (zapata por fases, 8 pasos),
-P4 (pilote por SPT, 6 pasos) y P5 (muro con agua, 9 pasos). 47 casillas numéricas, 7 preguntas de opción y 120 errores típicos con su mensaje.
+Un único `index.html` (≈1,8 MB; unos 350 KB comprimido) sin peticiones a internet. Seis ejercicios en dos bloques.
+Cimentaciones y muros, de su clase práctica: P1 (zapata por fases, 8 pasos), P4 (pilote por SPT, 6 pasos) y P5 (muro con agua, 9 pasos):
+47 casillas numéricas, 7 preguntas de opción y 120 errores típicos con su mensaje.
+Secciones de hormigón, de la clase práctica de hormigón: P1 caso 1 (dimensionar con axil y momento, 8 pasos), P4 (armadura de compresión, 7 pasos)
+y P6 (comprobar una viga armada en las dos caras, 6 pasos): 45 casillas, 14 preguntas de opción y 119 errores típicos.
 Corrección: margen del 1 % (mínimo, 0,6 unidades de la última cifra); errores típicos con margen del 0,25 %; detección de unidades (×10ⁿ) y de signo.
 Pista siempre; «Ver solución» tras dos intentos fallidos. Avance en localStorage (`eyci-cimentaciones-guiada-v1`).
-Rutas: `#zapata`, `#pilote`, `#muro`; vista del profesor (todo resuelto, para proyectar): `#profesor`, `#profesor/zapata`…
+Rutas: `#zapata`, `#pilote`, `#muro`, `#dimensionar`, `#compresion`, `#comprobar`; vista del profesor (todo resuelto, para proyectar): `#profesor`, `#profesor/zapata`…
 
 ## Archivos
 - `content.py`: guion. Todos los números salen de `../prac/res_prac.json` (resultados auditados de la práctica). Comprueba que ningún error
@@ -21,7 +24,7 @@ Rutas: `#zapata`, `#pilote`, `#muro`; vista del profesor (todo resuelto, para pr
 - `audit_web.py`: rehace cada resultado por otro camino. `gallery.py` y `rotulos.js`: todos los dibujos en una página y la revisión de sus rótulos.
 
 ## Regenerar
-`python3 gen.py && python3 audit_web.py && node t.js && python3 gallery.py && node rotulos.js` (hace falta Node con playwright y katex, y Chrome).
+`python3 gen.py && python3 audit_web.py && python3 audit_h.py && node t.js && python3 gallery.py && node rotulos.js` (hace falta Node con playwright y katex, y Chrome).
 La página sale en `out/index.html`: hay que copiarla a la raíz del repositorio como `index.html`. Si cambian las tipografías: `python3 build_fonts.py`.
 
 ## Estado de la última versión
@@ -61,3 +64,23 @@ Teléfonos reales (solo Chromium emulando 390 px), Safari, y el aspecto con un C
   tangente en esa definición: encaja con φ* = 2/3 φ′, que es lo que usa el comentario del paso 8 del muro (φ′ necesario = 54°), pero la fracción
   no se lee limpia. Para cerrarlo hay que abrir el PDF por la página de 6.3.3.2.3.
 - Tras los retoques: audit_web.py sin diferencias; chk_web.py 58 + 11, 0 fallos; t.js TODO BIEN; rotulos.js 0/0/0.
+
+## Ejercicios de secciones de hormigón (añadidos el 30/11/2026)
+- `content_h.py`: guion de los tres ejercicios. Los números salen de `../prac/res_horm.json`, que son los resultados auditados de la clase práctica
+  de hormigón (P1 caso 1, P4 y P6). Lo llama `content.py`, que monta el documento con dos grupos (`grupos`): cimentaciones y hormigón.
+- `figs.js`: `sec()` dibuja la sección con su armado y, a la derecha, un solo panel: plano de deformaciones (`eps`), fuerzas sobre el corte (`F`)
+  o acciones (`ext`). `panoramaH()` es la portada del bloque: tres secciones que se hormigonan con el avance.
+- `app.js`: la portada recorre los grupos; un paso con `op1` pone la pregunta de opción antes de las casillas (elegir barras y después calcular).
+- `math.js`: espacios que no se parten en «91 %», «2,17 ‰» y «3 Ø 20».
+- `audit_h.py`: auditoría por otro camino. Equilibrio de la sección con el plano de deformaciones (3,5 ‰ arriba, acero elástico hasta f_yd, bloque
+  rectangular sumado fibra a fibra), resuelto por bisección. 45 casillas sin diferencias, 14 preguntas de opción bien marcadas y 829 números escritos
+  (textos, mensajes, soluciones y dibujos) que salen todos de ese cálculo o de los datos. Encontró un redondeo: 318,3 por 318,25 mm² en la solución
+  del paso 4 de la armadura de compresión.
+- `audit_web.py` queda limitada a los tres ejercicios de cimentaciones.
+- Norma, leída en el Anejo 19 del Código Estructural: tabla A19.2.1 (γc = 1,5; γs = 1,15), 3.1.6 (αcc = 1,00 con carácter general), 3.1.7(3)
+  (λ = 0,8 y η = 1,0 hasta 50 N/mm²), tabla A19.3.1 (f_ctm = 2,9 para f_ck = 30; ε_cu3 = 3,5 ‰), 3.1.8 (flexotracción), 3.2.7 (rama horizontal sin
+  límite de deformación; E_s = 200 000), 8.2(2) (distancia libre: Ø, d_g + 5 mm y 20 mm), 9.2.1.1 ((9.1) con z = 0,8 h; A_s,max = 0,04 A_c),
+  9.2.1.2(3) (armadura comprimida sujeta cada 15 Ø) y 9.2.2 (s_l,max = 0,75 d). El límite x ≤ 0,617 d es criterio del curso, y así se dice en la página.
+- Estado: `chk_web.py` 116 igualdades en fórmulas y 13 en texto, 0 fallos; `t.js` TODO BIEN (88 pasos recorridos entre los dos anchos, 478 errores
+  típicos); `rotulos.js` 98 dibujos y 756 rótulos, 0/0/0.
+- Sin comprobar: teléfonos reales y Safari, igual que el resto de la página. El dibujo de la viga plana es pequeño (62 unidades de alto).

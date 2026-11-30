@@ -8,8 +8,10 @@ function conv(s) {
   // una fórmula por línea: las que van separadas por \qquad se parten, para que quepan en un móvil
   return s.replace(/\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g, (m, d, i) => { if (d) eqs.push(d); else eqs.push(i); return d ? d.split('\\qquad').map((x) => kt(x.trim(), true)).join('') : kt(i, false); });
 }
+// espacios que no se parten: «91 %», «2,17 ‰», «3 Ø 20»
+const tipo = (s) => s.replace(/ (%|‰)/g, '\u00a0$1').replace(/Ø (\d)/g, 'Ø\u00a0$1').replace(/(\d) Ø/g, '$1\u00a0Ø');
 function walk(o, key) {
-  if (typeof o === 'string') return (key === 'lab' || key === 'nom') ? o : conv(o);
+  if (typeof o === 'string') return (key === 'lab' || key === 'nom') ? o : tipo(conv(o));
   if (Array.isArray(o)) return o.map((x) => walk(x, key));
   if (o && typeof o === 'object') {
     const r = {};

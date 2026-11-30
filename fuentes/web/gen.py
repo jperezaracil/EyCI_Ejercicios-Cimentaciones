@@ -32,8 +32,8 @@ html = '''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cimentaciones y muros · práctica guiada</title>
-<meta name="description" content="Práctica guiada de cimentaciones y muros: una zapata, un pilote y un muro, paso a paso y con corrección inmediata.">
+<title>Cimentaciones, muros y hormigón · práctica guiada</title>
+<meta name="description" content="Práctica guiada de cimentaciones, muros y secciones de hormigón: seis ejercicios paso a paso y con corrección inmediata.">
 <meta name="theme-color" content="#01143C">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="%(icon)s">
@@ -43,7 +43,7 @@ html = '''<!DOCTYPE html>
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><a href="#" id="home"><b>Cimentaciones y muros</b><span>práctica guiada</span></a><span class="tot" id="tot"></span></div></header>
+<header class="top"><div class="wrap"><a href="#" id="home"><b>Cimentaciones y hormigón</b><span>práctica guiada</span></a><span class="tot" id="tot"></span></div></header>
 <main id="app"><noscript><div class="wrap"><p style="padding:24px 0">Esta práctica necesita JavaScript. Actívalo en el navegador y recarga la página.</p></div></noscript></main>
 <script>
 window.DOC=%(doc)s;

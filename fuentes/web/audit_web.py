@@ -6,6 +6,7 @@ import json, math, os, re
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOC = json.load(open(os.path.join(HERE, 'content.json')))
+DOC['ejercicios'] = [e for e in DOC['ejercicios'] if e.get('grupo', 'cim') == 'cim']      # zapata, pilote y muro; los de hormigón los audita audit_h.py
 CAMPO = {(ex['id'], p['id'], c['id']): c for ex in DOC['ejercicios'] for p in ex['pasos'] for c in p['campos']}
 vistos = set(); filas = []; malas = 0
 def cmp(ex, paso, campo, valor, rel=2e-6, nota=''):

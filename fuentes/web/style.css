@@ -31,7 +31,9 @@ button,input{font:inherit;color:inherit}
 
 /* portada */
 .hero{padding:34px 0 8px}
-.hero h1{font-size:clamp(30px,7.2vw,48px);line-height:1.06;letter-spacing:-.025em;color:var(--navy)}
+.hero .ht{font-size:clamp(30px,7.2vw,48px);line-height:1.06;letter-spacing:-.025em;color:var(--navy)}
+.hero.otro{padding-top:64px}
+.hero.otro .ht{font-size:clamp(26px,6vw,38px)}
 .hero p{margin-top:14px;font-size:clamp(16px,2.4vw,19px);max-width:34em;color:var(--ink)}
 .pano{margin:26px 0 0;border-bottom:2px solid var(--navy)}
 .pano .fig{max-width:none}
@@ -40,7 +42,7 @@ button,input{font:inherit;color:inherit}
 .exs{margin:10px 0 0}
 .exs li{border-bottom:1px solid var(--rule)}
 .exs a{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center;padding:20px 0;text-decoration:none}
-.exs h2{font-size:clamp(21px,4.6vw,27px);line-height:1.15;letter-spacing:-.015em;color:var(--navy)}
+.exs h3{font-size:clamp(21px,4.6vw,27px);line-height:1.15;letter-spacing:-.015em;color:var(--navy)}
 .exs p{color:var(--mute);font-size:15px;grid-column:1}
 .exs .go{grid-row:1 / span 2;grid-column:2;display:inline-flex;align-items:center;justify-content:center;min-width:104px;min-height:46px;padding:0 16px;border-radius:var(--r);background:var(--navy);color:#fff;font-weight:700;font-size:15px}
 .exs a:hover .go{background:#0b2a66}
@@ -245,6 +247,14 @@ button,input{font:inherit;color:inherit}
 .fig .plane{stroke:var(--bad);stroke-width:1.1;stroke-dasharray:6 4}
 .fig .unkl{stroke:var(--accent);stroke-width:1.6;stroke-dasharray:5 4}
 .fig .ost{stroke:var(--accent);stroke-width:1.3}
+.fig .out{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
+.fig .blk{fill:var(--blue-soft)}
+.fig .cer{fill:none;stroke:var(--ink);stroke-width:.9}
+.fig .cer.hi{stroke:var(--accent);stroke-width:2.2}
+.fig .bar{fill:var(--navy)}
+.fig .bar.gh{fill:#fff;stroke:var(--mute);stroke-width:1;stroke-dasharray:2 2}
+.fig .gd{stroke:var(--mute);stroke-width:.7;stroke-dasharray:2 3}
+.fig .pt2{fill:var(--navy)}
 .fig .ar{color:var(--ink)}
 .fig .ar .st{stroke:currentColor;stroke-width:1.7;fill:none}
 .fig .ar polygon{fill:currentColor}

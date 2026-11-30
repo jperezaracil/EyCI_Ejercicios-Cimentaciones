@@ -94,13 +94,13 @@ async function recorre(p, ancho, capturas) {
     p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', (e) => errs.push(String(e)));
     const pet = []; p.on('request', (r) => { if (!/^(file|data):/.test(r.url())) pet.push(r.url()); });
     await p.goto(URL); await p.waitForSelector('.exs');
-    ok(await p.locator('.exs li').count() === 3, 'portada: no hay tres ejercicios');
+    ok(await p.locator('.exs li').count() === await p.evaluate(() => DOC.ejercicios.length), 'portada: no están todos los ejercicios');
     await desborde(p, 'portada ' + ancho, ancho);
     await p.screenshot({ path: '/tmp/w_home0_' + ancho + '.png', fullPage: true });
     const largas = await recorre(p, ancho, true);
     // el avance se guarda y se ve en la portada
     await p.goto(URL); await p.reload(); await p.waitForSelector('.exs');
-    ok(await p.locator('.exs .go.done').count() === 3, 'portada: tras recargar no constan los tres ejercicios terminados');
+    ok(await p.locator('.exs .go.done').count() === await p.evaluate(() => DOC.ejercicios.length), 'portada: tras recargar no constan todos los ejercicios terminados');
     ok(/^\d+ de \d+ pasos$/.test(await p.locator('#tot').textContent()), 'cabecera: contador');
     await p.screenshot({ path: '/tmp/w_home1_' + ancho + '.png', fullPage: true });
     // empezar de nuevo, fallar dos veces y ver la solución

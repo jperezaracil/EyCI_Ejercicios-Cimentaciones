@@ -306,5 +306,92 @@
     return svg(W, H, s, 'Sección de un terreno con una zapata, un pilote y un muro de contención');
   }
 
-  G.FIG = { zap: zap, fases: fases, planta: planta, circ: circ, pil: pil, muro: muro, panorama: panorama };
+  /* ------------------------------------------------------------------ sección de hormigón: armado y, a su derecha, deformaciones, fuerzas o acciones */
+  function barsRow(xa, bw, y, nb, phi, sc, cls) {     /* nb barras entre los recubrimientos laterales (50 mm al centro de la barra) */
+    let s = ''; const rr = Math.max(2.3, phi * sc / 2), x0 = xa + 50 * sc, x1 = xa + bw - 50 * sc;
+    for (let i = 0; i < nb; i++) s += CI(nb === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (nb - 1), y, r1(rr), cls);
+    return s;
+  }
+  function sec(o) {
+    const W = 360, y0 = 40, pan = o.eps ? 'eps' : (o.F ? 'F' : (o.ext ? 'ext' : ''));
+    const sc = Math.min((pan ? 104 : 150) / o.b, 118 / o.h), bw = o.b * sc, hw = o.h * sc;
+    const xa = pan ? 34 : (W - bw) / 2, xb = xa + bw, yh = y0 + hw, yd = y0 + o.d * sc, yd2 = o.d2 ? y0 + o.d2 * sc : 0;
+    const yx = o.x ? y0 + o.x * sc : 0, yb = o.x ? y0 + 0.8 * o.x * sc : 0, mid = xa + bw / 2;
+    let s = '', ymax = yh + 8;
+    /* --- la sección */
+    s += R(xa, y0, bw, hw, 'conc');
+    if (o.blk && o.x) s += R(xa, y0, bw, yb - y0, 'blk');
+    s += '<rect x="' + r1(xa + 30 * sc) + '" y="' + r1(y0 + 30 * sc) + '" width="' + r1(bw - 60 * sc) + '" height="' + r1(hw - 60 * sc) + '" rx="3" class="cer' + (o.cerco ? ' hi' : '') + '"/>';
+    s += R(xa, y0, bw, hw, 'out');
+    if (o.n1) s += barsRow(xa, bw, yd, o.n1, o.f1, sc, 'bar');
+    else s += L(xa + 50 * sc, yd, xb - 50 * sc, yd, 'unkl');
+    if (o.l1 || o.u1) { s += T(mid, yh + 14, o.l1 || o.u1, { a: 'm', c: 'sm' }); ymax = yh + 20; }
+    if (o.n2) s += barsRow(xa, bw, yd2, o.n2, o.f2, sc, o.ghost2 ? 'bar gh' : 'bar');
+    else if (o.u2) s += L(xa + 50 * sc, yd2, xb - 50 * sc, yd2, 'unkl');
+    if (o.l2 || o.u2) s += T(mid, y0 - 7, o.n2 ? o.l2 + (o.ghost2 ? ', sin contar' : '') : o.u2, { a: 'm', c: 'sm' });
+    if (o.a && o.n1 > 1) {
+      const rr = Math.max(2.3, o.f1 * sc / 2), p1 = xa + 50 * sc, p2 = p1 + (bw - 100 * sc) / (o.n1 - 1), ya = yd - rr - 9;
+      s += L(p1 + rr, ya, p2 - rr, ya, 'dl') + L(p1 + rr, ya - 4, p1 + rr, ya + 4, 'dl') + L(p2 - rr, ya - 4, p2 - rr, ya + 4, 'dl') + T((p1 + p2) / 2 + 12, ya - 6, o.a, { a: 'm', c: 'sm' });
+    }
+    if (o.dims) {
+      const yq = yh + (o.l1 || o.u1 ? 28 : 14);
+      s += DH(xa, xb, yq, o.b + ' mm') + DV(xa - 13, y0, yh, o.h + ' mm'); ymax = yq + 19;
+    }
+    if (o.dd) s += DV(xb + 21, y0, yd, o.dd) + L(xb + 2, yd, xb + 26, yd, 'gd');
+    if (o.cerco) { s += T(mid, ymax + 12, o.cerco, { a: 'm', c: 'sm o' }); ymax += 18; }
+    /* --- fibra neutra y su límite, de lado a lado */
+    if (o.x && pan === 'eps') s += L(xa - 6, yx, 352, yx, 'axis');
+    if (o.xl && pan === 'eps') s += L(xa - 6, y0 + o.xl * sc, 352, y0 + o.xl * sc, 'plane');
+    /* --- plano de deformaciones */
+    if (pan === 'eps') {
+      const xz = 246, eb = 3.5 * (o.h - o.x) / o.x, ke = Math.min(8, 56 / eb), e1 = 3.5 * (o.d - o.x) / o.x, e2 = o.d2 ? 3.5 * (o.x - o.d2) / o.x : 0;
+      s += PG([[xz, y0], [xz + 3.5 * ke, y0], [xz, yx]], 'pr') + PG([[xz, yx], [xz - eb * ke, yh], [xz, yh]], 'pe') + L(xz, y0 - 3, xz, yh + 3, 'dl');
+      s += T(xz + 3, y0 - 7, o.eps.c, { c: 'sm' });
+      if (o.eps.s1) s += L(xb, yd, xz - e1 * ke, yd, 'gd') + CI(xz - e1 * ke, yd, 2.6, 'pt2') + T(xz - e1 * ke - 7, yd - 5, o.eps.s1, { a: 'e', c: 'sm' });
+      if (o.eps.s2) s += L(xb, yd2, xz + e2 * ke, yd2, 'gd') + CI(xz + e2 * ke, yd2, 2.6, 'pt2') + T(xz - 7, yd2 - 5, o.eps.s2, { a: 'e', c: 'sm' });   /* a la izquierda, como el de tracción: la derecha queda para x y su límite */
+      const yl = o.xl ? y0 + o.xl * sc : 0, deep = o.xl && o.x > o.xl;      /* el rótulo de la línea más profunda va por debajo; el de la otra, por encima */
+      if (o.lx) s += T(352, o.xl ? (deep ? yx + 11 : yx - 4) : yx - 4, o.lx, { a: 'e', c: 'sm' });
+      if (o.lxl) s += T(352, deep ? yl - 4 : yl + 11, o.lxl, { a: 'e', c: 'sm r' });
+    }
+    /* --- fuerzas sobre el corte */
+    if (pan === 'F') {
+      const xc = 180, yc = (y0 + yb) / 2;
+      s += R(xc, y0, 30, yb - y0, 'pr') + L(xc, y0 - 3, xc, yh + 3, 'ln');
+      if (o.blk) s += T(xc + 35, yb + 11, o.blk, { c: 'sm' });          /* profundidad del bloque, junto a su esquina inferior */
+      if (o.F.c) s += AR(xc + 62, yc, xc + 32, yc, 'b') + T(xc + 66, yc + 4, o.F.c);
+      if (o.F.s2) s += AR(xc + 27, yd2, xc + 2, yd2, '') + T(xc + 1, y0 - 7, o.F.s2);
+      if (o.F.N) { const yn = y0 + hw / 2; s += AR(xc + 44, yn, xc + 2, yn, '') + T(xc + 48, yn + 4, o.F.N); }
+      if (o.F.s1) s += AR(xc + 2, yd, xc + 44, yd, '') + T(xc + 48, yd + 4, o.F.s1);
+      if (o.note) { s += T(xc, yh + 16, o.note, { c: 'bd' }); ymax = Math.max(ymax, yh + 22); }
+    }
+    /* --- acciones exteriores */
+    if (pan === 'ext') {
+      const xc = 186, yn = y0 + hw / 2;
+      s += L(xc, y0 - 3, xc, yh + 3, 'ln');
+      if (o.ext.M) s += ARC(xc + 34, y0 + 24, 15, -165, -15, 'o') + T(xc + 56, y0 + 22, o.ext.M, { c: 'o' });
+      if (o.ext.N) s += AR(xc + 46, yn, xc + 2, yn, '') + T(xc + 50, yn + 4, o.ext.N);
+      if (o.ext.e) s += CI(xc, yd, 3, 'bar') + L(xb, yd, xc, yd, 'gd') + DV(xc - 15, yn, yd, o.ext.e);
+      if (o.ext.Ms) s += T(xc + 9, yd + 5, o.ext.Ms, { c: 'b' });
+    }
+    if (!pan && o.note) { s += T(mid, ymax + 12, o.note, { a: 'm', c: 'bd' }); ymax += 18; }
+    return svg(W, ymax, s, 'Sección de hormigón de ' + o.b + ' por ' + o.h + ' milímetros' + (pan === 'eps' ? ', con su plano de deformaciones' : (pan === 'F' ? ', con las fuerzas sobre la sección' : '')));
+  }
+
+  /* ------------------------------------------------------------------ portada de hormigón: tres secciones que se hormigonan con el avance */
+  function panoramaH(pr) {
+    const W = 720, H = 206, k = 0.36, yb = H - 1;
+    const S = [{ id: 'dimensionar', cx: 120, b: 250, h: 350, d: 300, n1: 3, f1: 20, fin: 1 }, { id: 'compresion', cx: 360, b: 500, h: 300, d: 250, n1: 7, f1: 25, n2: 3, f2: 16, fin: 1 },
+               { id: 'comprobar', cx: 600, b: 300, h: 450, d: 400, n1: 4, f1: 32, n2: 2, f2: 20 }];
+    let defs = '', s = '';
+    S.forEach((q, i) => {
+      const bw = q.b * k, hw = q.h * k, x = q.cx - bw / 2, y = yb - hw, p = pr[i], on = !q.fin || p >= 0.999;
+      defs += '<clipPath id="ch-' + q.id + '"><rect x="' + r1(x - 2) + '" y="' + r1(y + hw * (1 - p)) + '" width="' + r1(bw + 4) + '" height="' + r1(hw * p + 2) + '"/></clipPath>';
+      s += R(x, y, bw, hw, 'ghost') + '<g clip-path="url(#ch-' + q.id + ')">' + R(x, y, bw, hw, 'conc') + '</g>';
+      s += '<rect x="' + r1(x + 30 * k) + '" y="' + r1(y + 30 * k) + '" width="' + r1(bw - 60 * k) + '" height="' + r1(hw - 60 * k) + '" rx="4" class="cer"/>';
+      if (on) s += barsRow(x, bw, y + q.d * k, q.n1, q.f1, k, 'bar') + (q.n2 ? barsRow(x, bw, y + 50 * k, q.n2, q.f2, k, 'bar') : '');
+    });
+    return svg(W, H, '<defs>' + defs + '</defs>' + s, 'Tres secciones de hormigón armado: una de 250 por 350, una viga plana de 500 por 300 y una viga de 300 por 450');
+  }
+
+  G.FIG = { zap: zap, fases: fases, planta: planta, circ: circ, pil: pil, muro: muro, panorama: panorama, sec: sec, panoramaH: panoramaH };
 })(typeof window !== 'undefined' ? window : globalThis);

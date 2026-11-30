@@ -53,39 +53,42 @@
 
   /* ---------------------------------------------------------------- portada */
   function viewHome() {
-    const pr = DOC.ejercicios.map((e) => nDone(e) / e.pasos.length);
-    let h = '<div class="wrap"><section class="hero"><h1>Una zapata, un pilote y un muro</h1>' +
-      '<p>Tú haces las cuentas, paso a paso. La página te dice si vas bien y, si no, qué suele fallar. Cada elemento se hormigona a medida que lo resuelves.</p>' +
-      '<figure class="pano">' + FIG.panorama(pr) + '</figure><div class="pano-l" aria-hidden="true"><span>Zapata</span><span>Pilote</span><span>Muro</span></div></section>';
-    h += '<ol class="exs">';
-    DOC.ejercicios.forEach((e) => {
-      const d = nDone(e), n = e.pasos.length, lab = d === 0 ? 'Empezar' : (d === n ? 'Repasar' : 'Seguir');
-      h += '<li><a href="' + href(e.id) + '"><h2>' + e.titulo + '</h2><p>' + e.lema + '</p>' +
-        '<div class="pg"><span class="bar"><i style="width:' + Math.round(100 * d / n) + '%"></i></span><span>' + (d === n ? 'Terminado' : d + ' de ' + n + ' pasos') + '</span></div>' +
-        '<span class="go' + (d === n ? ' done' : '') + '">' + lab + '</span></a></li>';
+    let h = '<div class="wrap">';
+    DOC.grupos.forEach((g, gi) => {
+      const exs = DOC.ejercicios.filter((e) => e.grupo === g.id), pr = exs.map((e) => nDone(e) / e.pasos.length), tag = gi ? 'h2' : 'h1';
+      h += '<section class="hero' + (gi ? ' otro' : '') + '"><' + tag + ' class="ht">' + g.titulo + '</' + tag + '><p>' + g.texto + '</p>' +
+        '<figure class="pano">' + FIG[g.pano](pr) + '</figure><div class="pano-l" aria-hidden="true">' + g.rot.map((r) => '<span>' + r + '</span>').join('') + '</div></section>';
+      h += '<ol class="exs">';
+      exs.forEach((e) => {
+        const d = nDone(e), n = e.pasos.length, lab = d === 0 ? 'Empezar' : (d === n ? 'Repasar' : 'Seguir');
+        h += '<li><a href="' + href(e.id) + '"><h3>' + e.titulo + '</h3><p>' + e.lema + '</p>' +
+          '<div class="pg"><span class="bar"><i style="width:' + Math.round(100 * d / n) + '%"></i></span><span>' + (d === n ? 'Terminado' : d + ' de ' + n + ' pasos') + '</span></div>' +
+          '<span class="go' + (d === n ? ' done' : '') + '">' + lab + '</span></a></li>';
+      });
+      h += '</ol>';
     });
-    h += '</ol><section class="how"><h2>Cómo funciona</h2><ul>' +
+    h += '<section class="how"><h2>Cómo funciona</h2><ul>' +
       '<li>Escribe tu resultado en cada casilla y pulsa «Comprobar». Vale la coma o el punto decimal.</li>' +
       '<li>Si no coincide, la página intenta decirte en qué te has equivocado. Tienes una pista en cada paso y, tras dos intentos, la solución.</li>' +
       '<li>Cada paso resuelto te deja los valores con los que seguir. Tu avance se guarda en este navegador.</li></ul></section>' +
       '<footer class="foot">' + DOC.curso + '</footer></div>';
     app.innerHTML = h;
   }
-
-  /* ---------------------------------------------------------------- ejercicio */
   function activeCard(p, s) {
     const tries = (s && s.tries) || 0, pid = p.id;
     let h = '<div class="card"><p class="txt">' + p.texto + '</p><div class="cols"><div>' + figHTML(p.fig.a) + extras(p.xa) + '</div><div class="work"><form novalidate data-p="' + pid + '">';
+    let hc = '', ho = '';
     p.campos.forEach((c) => {
       const id = 'i-' + pid + '-' + c.id;
-      h += '<div class="fld" data-f="' + c.id + '"><label for="' + id + '">' + c.labh + '<span aria-hidden="true">=</span></label><div class="in">' +
+      hc += '<div class="fld" data-f="' + c.id + '"><label for="' + id + '">' + c.labh + '<span aria-hidden="true">=</span></label><div class="in">' +
         '<input id="' + id + '" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="0,00" aria-describedby="m-' + id + '">' +
         (c.u ? '<span class="u">' + c.u + '</span>' : '') + '<span class="mk"></span></div><div class="msg" id="m-' + id + '" hidden></div></div>';
     });
     if (p.op) {
-      h += '<fieldset class="op"><legend>' + p.op.q + '</legend><div class="os">' +
+      ho = '<fieldset class="op"><legend>' + p.op.q + '</legend><div class="os">' +
         p.op.ops.map((o, k) => '<label><input type="radio" name="o-' + pid + '" value="' + k + '">' + o.t + '</label>').join('') + '</div><div class="msg" hidden></div></fieldset>';
     }
+    h += p.op1 ? ho + hc : hc + ho;                      /* op1: la pregunta va antes que las casillas (primero se elige, luego se calcula) */
     h += '<div class="acts"><button type="submit" class="btn pri">Comprobar</button><button type="button" class="btn" data-a="pista" aria-expanded="false">Pista</button>' +
       '<button type="button" class="btn txtb" data-a="sol"' + (tries >= 2 ? '' : ' hidden') + '>Ver solución</button></div></form>' +
       '<div class="fb" role="status" aria-live="polite"></div><div class="hint" hidden><b>Pista.</b> ' + p.pista + '</div></div></div></div>';
@@ -99,7 +102,7 @@
   function viewEx(ex, fresh) {
     cur = ex;
     const ai = actIdx(ex), n = ex.pasos.length;
-    let h = '<div class="wrap wide"><a class="back" href="' + href('') + '">' + IC.bk + 'Los tres ejercicios</a>' +
+    let h = '<div class="wrap wide"><a class="back" href="' + href('') + '">' + IC.bk + 'Todos los ejercicios</a>' +
       '<header class="exh"><h1>' + ex.titulo + '</h1><p class="lema">' + ex.lema + '</p></header>' +
       '<section class="enun" aria-label="Enunciado">' + figHTML(ex.fig) + '<div><ul>' + ex.enun.map((x) => '<li>' + x + '</li>').join('') + '</ul>' +
       '<p class="nota">' + ex.nota + '</p><p class="pide"><b>Se pide.</b> ' + ex.pide + '</p></div></section><ol class="steps">';

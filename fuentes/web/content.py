@@ -510,11 +510,19 @@ MUR = dict(id='muro', tipo='Muro', titulo='Un muro con agua en el trasdós', lem
              idea='El agua da %s de los %s kN/m de empuje: drenar el trasdós es parte del muro.' % (n(e5['Ew'], 1), n(e5['T'], 1)),
              fig=mf(pres=PRV, emp=EMV, pesos=PSV, base=dict(s=[b5['smax'], b5['smin']], real=True, l=['%s kPa' % n(b5['smax'], 1), '%s kPa' % n(b5['smin'], 1)], xR=b5['xR'], lx=None))))
 
-DOC = dict(titulo='Cimentaciones y muros', sub='Práctica guiada', curso='Estructuras y Construcciones Industriales, 4.º de GITI. Universidad de Alcalá, curso 2026/27.', ejercicios=[ZAP, PIL, MUR])
+for _e in (ZAP, PIL, MUR): _e['grupo'] = 'cim'
+import content_h
+HORM = content_h.ejercicios(n, t, F, OP, paso)
+GRUPOS = [dict(id='cim', titulo='Una zapata, un pilote y un muro', pano='panorama', rot=['Zapata', 'Pilote', 'Muro'],
+               texto='Tú haces las cuentas, paso a paso. La página te dice si vas bien y, si no, qué suele fallar. Cada elemento se hormigona a medida que lo resuelves.'),
+          dict(id='horm', titulo='Tres secciones de hormigón armado', pano='panoramaH', rot=['Dimensionar', 'Armadura de compresión', 'Comprobar'],
+               texto='Las mismas cuentas de la clase de hormigón, ahora por tu cuenta: armar una sección, añadir armadura de compresión y comprobar una viga que ya está armada. HA-30 y B 500 S en las tres.')]
+DOC = dict(titulo='Cimentaciones, muros y hormigón', sub='Práctica guiada', curso='Estructuras y Construcciones Industriales, 4.º de GITI. Universidad de Alcalá, curso 2026/27.',
+           grupos=GRUPOS, ejercicios=[ZAP, PIL, MUR] + HORM)
 if __name__ == '__main__':
     json.dump(DOC, open(os.path.join(HERE, 'content.json'), 'w'), ensure_ascii=False, indent=1)
     for ex in DOC['ejercicios']:
         nc = sum(len(p['campos']) for p in ex['pasos']); no = sum(1 for p in ex['pasos'] if p['op']); ne = sum(len(c['errs']) for p in ex['pasos'] for c in p['campos'])
-        print('%-8s %d pasos, %d casillas, %d preguntas, %d errores típicos' % (ex['id'], len(ex['pasos']), nc, no, ne))
+        print('%-12s %d pasos, %d casillas, %d preguntas, %d errores típicos' % (ex['id'], len(ex['pasos']), nc, no, ne))
         for p in ex['pasos']:
             print('   ', p['id'], ' | '.join('%s=%s%s (±%s)' % (c['id'], n(c['v'], c['d']), (' ' + c['u']) if c['u'] else '', n(c['tol'], 3)) for c in p['campos']))
