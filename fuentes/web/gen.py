@@ -42,7 +42,7 @@ html = '''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cimentaciones, muros y hormigón · práctica guiada</title>
-<meta name="description" content="Práctica guiada de cimentaciones, muros y secciones de hormigón: ocho ejercicios paso a paso y con corrección inmediata.">
+<meta name="description" content="Práctica guiada de cimentaciones, muros y secciones de hormigón: once ejercicios paso a paso y con corrección inmediata.">
 <meta name="theme-color" content="#01143C">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="%(icon)s">

@@ -120,3 +120,13 @@ Teléfonos reales (solo Chromium emulando 390 px), Safari, y el aspecto con un C
   y las medias de N_q con malla de 1 mm, y barre la cota de la punta; no lee `res_prac.json`): 35 comprobaciones, 0 diferencias. `audit_z2.py`, `audit_web.py`
   y `audit_h.py`: sin diferencias. `t.js`: TODO BIEN (116 pasos recorridos, 662 errores típicos). `rotulos.js`: 122 dibujos y 1054 rótulos, sin avisos.
 - La página pasa a ocho ejercicios (58 pasos) y unos 2,5 MB.
+
+
+## 3/12/2026 · Tres ejercicios sencillos
+Grupo nuevo, «Para empezar: tres ejercicios sencillos», delante de los otros dos (once ejercicios en total). Cuatro pasos cada uno, datos redondos:
+- `zsen`: zapata de 2,00 × 2,00 × 0,60 m, N = 600 kN, M = 60 kN·m: V = 660 kN, e = 0,091 m < a/6, σ = 210,0 y 120,0 kPa, a* = 1,818 m, q_b = 181,5 kPa ≤ 250.
+- `psen`: pilote perforado entubado, 1200 kN, arena con N = 30: Ø mínimo 0,553 m → 0,60 m; q_p = 6 MPa, R_pk = 1696 kN; 141,4 kN por metro de fuste; L mínima 13,46 m → 13,5 m; R_cd = 1202 kN.
+- `msen`: muro en ménsula de 4,00 m, base 2,90 m (puntera 0,60, alzado 0,30, talón 2,00), relleno γ = 18 y φ′ = 30°, apoyo φ′ = 33°: K_A = 1/3, E = 48,0 kN/m,
+  M_dst = 64,0; N = 188,5 kN/m, M_stb = 311,65; vuelco al 41 %; δ* = 22°, R_d = 50,8 kN/m (deslizamiento al 95 %).
+Dibujos nuevos en `figs.js`: `pilS` (un solo estrato), `muroS` (ménsula sin agua) y `panoramaS` (la portada con otros identificadores).
+Controles: `audit_s.py` 28 correctas, 0 diferencias; las otras cuatro auditorías sin diferencias; `chk_web.py` 202 + 21 igualdades, 0 fallos; `t.js` TODO BIEN; `rotulos.js` 0/0/0.

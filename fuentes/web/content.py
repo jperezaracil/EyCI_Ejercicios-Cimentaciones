@@ -516,12 +516,16 @@ ANA = content_pa.ejercicio(n, t, F, OP, paso)
 for _e in (ZAP, ARM, PIL, ANA, MUR): _e['grupo'] = 'cim'
 import content_h
 HORM = content_h.ejercicios(n, t, F, OP, paso)
-GRUPOS = [dict(id='cim', titulo='Dos zapatas, un pilote y un muro', pano='panorama', rot=['Zapata', 'Pilote', 'Muro'], pids=['zapata', 'pilote', 'muro'],
+import content_s
+SEN = content_s.ejercicios(n, t, F, OP, paso)
+GRUPOS = [dict(id='sen', titulo='Para empezar: tres ejercicios sencillos', pano='panoramaS', rot=['Zapata', 'Pilote', 'Muro'], pids=['zsen', 'psen', 'msen'],
+               texto='Una idea en cada uno y cuatro pasos: las presiones bajo una zapata, la longitud de un pilote y la estabilidad de un muro. Datos redondos, para coger soltura antes de los ejercicios largos.'),
+          dict(id='cim', titulo='Dos zapatas, un pilote y un muro', pano='panorama', rot=['Zapata', 'Pilote', 'Muro'], pids=['zapata', 'pilote', 'muro'],
                texto='Tú haces las cuentas, paso a paso. La página te dice si vas bien y, si no, qué suele fallar. Cada elemento se hormigona a medida que lo resuelves.'),
           dict(id='horm', titulo='Tres secciones de hormigón armado', pano='panoramaH', rot=['Dimensionar', 'Armadura de compresión', 'Comprobar'],
                texto='Las mismas cuentas de la clase de hormigón, ahora por tu cuenta: armar una sección, añadir armadura de compresión y comprobar una viga que ya está armada. HA-30 y B 500 S en las tres.')]
 DOC = dict(titulo='Cimentaciones, muros y hormigón', sub='Práctica guiada', curso='Estructuras y Construcciones Industriales, 4.º de GITI. Universidad de Alcalá, curso 2026/27.',
-           grupos=GRUPOS, ejercicios=[ZAP, ARM, PIL, ANA, MUR] + HORM)
+           grupos=GRUPOS, ejercicios=SEN + [ZAP, ARM, PIL, ANA, MUR] + HORM)
 if __name__ == '__main__':
     json.dump(DOC, open(os.path.join(HERE, 'content.json'), 'w'), ensure_ascii=False, indent=1)
     for ex in DOC['ejercicios']:

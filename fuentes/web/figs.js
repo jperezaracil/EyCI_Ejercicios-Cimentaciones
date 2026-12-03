@@ -311,9 +311,10 @@
   }
 
   /* ------------------------------------------------------------------ portada: los tres elementos en un mismo terreno */
-  function panorama(pr) {
+  function panorama(pr, px) {
+    px = px || '';
     const W = 720, H = 290, yg = 112, yb = yg + 26;
-    const fill = (id, x, y, w, h, p, fromTop) => '<clipPath id="cp-' + id + '"><rect x="' + x + '" y="' + r1(fromTop ? y : y + h * (1 - p)) + '" width="' + w + '" height="' + r1(h * p) + '"/></clipPath>';
+    const fill = (id, x, y, w, h, p, fromTop) => '<clipPath id="cp-' + px + id + '"><rect x="' + x + '" y="' + r1(fromTop ? y : y + h * (1 - p)) + '" width="' + w + '" height="' + r1(h * p) + '"/></clipPath>';
     let s = '<defs>' + fill('zapata', 50, 30, 170, yg + 26, pr[0], false) + fill('pilote', 320, 40, 80, H - 40, pr[1], true) + fill('muro', 520, 8, 150, yg + 50, pr[2], false) + '</defs>';
     s += R(0, yg, W, 50, 's1') + R(0, yg + 50, W, 56, 's2') + R(0, yg + 106, W, 40, 's3') + R(0, yg + 146, W, H - yg - 146, 's4');
     s += R(586, 30, W - 586, yg - 30, 's1') + R(586, 64, W - 586, yb + 28 - 64, 'wat');
@@ -321,7 +322,7 @@
     const pp = 'M326 ' + (yg + 4) + ' h68 v20 h-68 z M348 ' + (yg + 24) + ' h24 v' + (H - yg - 38) + ' h-24 z M346 ' + (yg + 4) + ' v-' + (yg - 40) + ' h28 v' + (yg - 40) + ' z';
     const mp = 'M530 ' + yb + ' H566 V14 H586 V' + yb + ' H660 V' + (yb + 28) + ' H530 Z';
     [['zapata', zp], ['pilote', pp], ['muro', mp]].forEach((e) => {
-      s += '<path d="' + e[1] + '" class="ghost"/>' + '<path d="' + e[1] + '" class="conc" clip-path="url(#cp-' + e[0] + ')"/>';
+      s += '<path d="' + e[1] + '" class="ghost"/>' + '<path d="' + e[1] + '" class="conc" clip-path="url(#cp-' + px + e[0] + ')"/>';
     });
     s += L(0, yg, 566, yg, 'gl') + L(586, 30, W, 30, 'gl') + L(586, 64, W, 64, 'nf');
     return svg(W, H, s, 'Sección de un terreno con una zapata, un pilote y un muro de contención');
@@ -414,5 +415,82 @@
     return svg(W, H, '<defs>' + defs + '</defs>' + s, 'Tres secciones de hormigón armado: una de 250 por 350, una viga plana de 500 por 300 y una viga de 300 por 450');
   }
 
-  G.FIG = { zap: zap, fases: fases, planta: planta, circ: circ, pil: pil, muro: muro, panorama: panorama, sec: sec, panoramaH: panoramaH };
+  /* ------------------------------------------------------------------ pilote sencillo: un solo estrato (ejercicios sencillos) */
+  function pilS(o) {
+    const W = 360, m = 13, y0 = 34, Y = (z) => y0 - z * m, zb = o.zb || -19, xs0 = 42, xs1 = 352, px = 96, pw = 26, xl = px - pw / 2, xr = px + pw / 2;
+    let s = R(xs0, y0, xs1 - xs0, Y(zb) - y0, 's3') + L(xs0, y0, xs1, y0, 'gl');
+    s += T(226, y0 + 26, o.suelo || 'Arena densa', { c: 'bd' }) + T(226, y0 + 44, o.capl || '{N|SPT} = 30', { c: 'sm' }) + T(226, y0 + 60, 'en toda la altura', { c: 'sm' });
+    s += T(xs0 - 6, y0 + 4, '0', { a: 'e', c: 'sm' }) + L(xs0 - 3, y0, xs0, y0, 'dl');
+    const tip = o.tip, yend = tip ? Y(tip) : Y(-11);
+    s += R(xl, y0, pw, yend - y0, 'conc');
+    if (!tip) s += L(xl, yend, xl, Y(-15), 'unkl') + L(xr, yend, xr, Y(-15), 'unkl') + T(xr + 12, Y(-13) + 4, o.L || '{L} = ?');
+    else {
+      s += T(xs0 - 6, yend + 4, String(tip).replace('.', ',').replace('-', '−'), { a: 'e', c: 'sm bd' }) + L(xs0 - 3, yend, xs0, yend, 'dl');
+      if (o.L) s += DV(xl - 14, y0, yend, o.L);
+    }
+    s += AR(px, 3, px, y0 - 1) + T(px + 10, 15, o.N || '1200 kN') + T(px + 76, 15, o.D || '');
+    if (o.tau) {
+      const w = o.tau.real ? 30 : 24, yt = y0 + 1, ye = yend - 1;
+      s += R(xr, yt, w, ye - yt, o.tau.real ? 'tau' : 'sk');
+      for (let y = yt + 12; y < ye - 4; y += 15) s += AR(xr + w - 1, y + 5, xr + w - 1, y - 4, 'thin o', 5);
+      const yl = Math.min(ye - 24, Y(-7));
+      s += T(xr + w + 8, yl, o.tau.lab, { c: 'sm' });
+      if (o.tau.lab2) s += T(xr + w + 8, yl + 17, o.tau.lab2, { c: 'sm' });
+    }
+    if (o.qp) { const yq = tip ? yend : Y(-15); s += AR(px, yq + 30, px, yq + 3, 'o') + T(px + 12, yq + 14, o.qp); }
+    if (o.zonas && tip) {
+      const xz = 196, ya = Y(tip + 6 * 0.6), yc = Y(tip - 3 * 0.6);
+      s += '<g class="dm">' + L(xz, ya, xz, yc, 'dl') + L(xz - 4, ya, xz + 4, ya, 'dl') + L(xz - 4, yend, xz + 4, yend, 'dl') + L(xz - 4, yc, xz + 4, yc, 'dl') + '</g>';
+      s += L(xr, ya, xz, ya, 'hair') + L(xr, yc, xz, yc, 'hair');
+      s += T(xz + 7, (ya + yend) / 2 + 4, o.zonas[0], { c: 'sm' }) + T(xz + 7, (yend + yc) / 2 + 5, o.zonas[1], { c: 'sm' });
+    }
+    return svg(W, Y(zb) + 2, s, 'Pilote en un terreno de un solo estrato, con la carga, el rozamiento por fuste y la punta');
+  }
+
+  /* ------------------------------------------------------------------ muro sencillo: en ménsula, relleno seco (ejercicios sencillos) */
+  function muroS(o) {
+    const W = 360, sc = 46, ox = 40, oy = 252, yb = oy - 0.5 * sc, top = yb - 3.5 * sc, xs0 = ox + 0.6 * sc, xs1 = xs0 + 0.3 * sc, xh = ox + 2.9 * sc;
+    const diag = !!o.emp, xe0 = 214, kp = 2.6;
+    let s = '', ymax = oy + 12;
+    const xt = diag ? xh : 352;
+    s += R(xs1, top, xt - xs1, oy - top, 's1') + R(0, yb, ox, oy - yb, 's2');
+    s += hatchGround(0, xs0, yb) + hatchGround(0, diag ? xh + 14 : 352, oy);
+    s += '<path d="M' + r1(ox) + ' ' + r1(yb) + ' H' + r1(xs0) + ' V' + r1(top) + ' H' + r1(xs1) + ' V' + r1(yb) + ' H' + r1(xh) + ' V' + r1(oy) + ' H' + r1(ox) + ' Z" class="conc"/>';
+    s += L(xs1, top, xt, top, 'gl');
+    if (diag) s += L(xh, top - 6, xh, oy, 'plane');
+    if (o.dims) {
+      s += T(226, top + 30, 'relleno', { c: 'bd' }) + T(226, top + 48, 'γ = 18 kN/m³', { c: 'sm' }) + T(226, top + 64, 'φ′ = 30°', { c: 'sm' }) + T(226, top + 80, 'seco, sin sobrecarga', { c: 'sm' });
+      s += DV(22, top, oy, '4,00 m') + DV(xh + 22, top, yb, '3,50 m') + T(xh + 8, (yb + oy) / 2 + 4, '0,50 m', { c: 'dt' });
+      s += '<g class="dm">' + L(ox, oy + 16, xh, oy + 16, 'dl') + [ox, xs0, xs1, xh].map((x) => L(x, oy + 12, x, oy + 20, 'dl')).join('') + '</g>';
+      s += T((ox + xs0) / 2, oy + 30, '0,60', { a: 'm', c: 'dt' }) + T((xs0 + xs1) / 2, oy + 42, '0,30', { a: 'm', c: 'dt' }) + T((xs1 + xh) / 2, oy + 30, '2,00 m', { a: 'm', c: 'dt' });
+      s += T(xh + 30, oy + 30, 'apoyo: φ′ = 33°', { c: 'sm' });
+      ymax = oy + 48;
+    }
+    if (diag) {
+      const real = !!o.emp.real, pb = real ? 24 * kp : 52;
+      s += PG([[xe0, top], [xe0 + pb, oy], [xe0, oy]], real ? 'pe' : 'sk');
+      s += T(xe0, top - 10, 'Empuje de tierras', { c: 'bd o' }) + T(xe0 + pb, oy + 14, o.emp.p, { a: 'e', c: 'sm' });
+      const yE = oy - sc * 4 / 3;
+      s += AR(xe0 - 3, yE, xh + 2, yE, 'o', 7) + T(xe0 + pb * (4 - 4 / 3) / 4 + 8, yE + 4, o.emp.E, { c: 'o' });
+      if (o.emp.y) s += DV(xe0 - 12, yE, oy, o.emp.y);
+      ymax = Math.max(ymax, oy + 20);
+    }
+    if (o.pesos) {
+      const x1 = ox + 1.45 * sc, x2 = ox + 0.75 * sc, x3 = ox + 1.9 * sc;
+      s += AR(x1, yb + 4, x1, oy - 3, 'b', 6) + AR(x2, top + 60, x2, top + 98, 'b', 6) + AR(x3, top + 70, x3, top + 108, 'b', 6);
+      s += T(x1 + 7, oy - 7, o.pesos.W1, { c: 'sm' }) + T(xs0 - 7, top + 84, o.pesos.W2, { a: 'e', c: 'sm' }) + T(x3, top + 62, o.pesos.W3, { a: 'm', c: 'sm' });
+    }
+    if (o.O) {
+      s += CI(ox, oy, 4.5, 'pv') + T(ox - 8, oy + 15, 'O', { a: 'e', c: 'bd' });
+      ymax = Math.max(ymax, oy + 22);
+    }
+    if (o.desl) {
+      for (let x = ox + 14; x < xh - 6; x += 22) s += AR(x + 14, oy + 7, x, oy + 7, 'b', 5);
+      s += T(ox, oy + 24, o.desl, { c: 'b' }); ymax = Math.max(ymax, oy + 30);
+    }
+    if (o.tot) { s += T(4, ymax + 14, o.tot[0]) + (o.tot[1] ? T(4, ymax + 32, o.tot[1]) : ''); ymax += o.tot[1] ? 36 : 18; }
+    return svg(W, ymax + 6, s, 'Sección del muro en ménsula con el relleno y las fuerzas del paso');
+  }
+
+  G.FIG = { zap: zap, fases: fases, planta: planta, circ: circ, pil: pil, muro: muro, panorama: panorama, sec: sec, panoramaH: panoramaH, pilS: pilS, muroS: muroS, panoramaS: (pr) => panorama(pr, 's-') };
 })(typeof window !== 'undefined' ? window : globalThis);
